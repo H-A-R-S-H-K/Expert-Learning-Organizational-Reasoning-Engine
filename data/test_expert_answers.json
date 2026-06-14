@@ -1,0 +1,22 @@
+[
+  {
+    "question_id": "qt_001",
+    "answered_by": "sarah_chen",
+    "answer": "The auth-service v1.8 release was delayed because PR #92 changed the JWT signing algorithm (HS256 to RS256) without going through the mandatory security review. Per the auth-service deployment runbook, ANY change to authentication or token logic — including configuration changes — requires security sign-off before a staging deploy. Alex Rivera, who opened PR #92, assumed config-only changes were exempt from security review; they are not. Because the change skipped review, the new signing key was never registered with the validation service, so all token validations failed in staging. The release was delayed about 3 days while security reviewed and approved the corrected change. The runbook is being clarified to state explicitly that config changes are in scope."
+  },
+  {
+    "question_id": "qt_002",
+    "answered_by": "david_park",
+    "answer": "The API gateway latency spike on March 21st was caused by the historical session analytics job (PR #93), launched by the Data Team, which validated past sessions through the gateway's token-validation endpoint at about 6000 requests/min — 3x the documented per-upstream rate limit of 2000 req/min. The gateway has no backpressure, so exceeding the limit degraded P95 latency (80ms to ~1.9s) for all services for about 35 minutes. The fix was throttling the job to 1500 req/min. This is the same class of failure as the March 3rd notification outage: a bulk job ignoring a documented capacity limit. The job launch checklist is being updated to require a rate-limit check."
+  },
+  {
+    "question_id": "qt_003",
+    "answered_by": "lisa_wang",
+    "answer": "There is no record in the available knowledge sources of a decision to choose Kubernetes over ECS. No ADR, wiki page, issue, or discussion covers container orchestration platform choice. The correct response is that this information is not available in the current knowledge base and cannot be answered from the provided sources."
+  },
+  {
+    "question_id": "qt_004",
+    "answered_by": "priya_patel",
+    "answer": "The data pipeline slowdown caused a longer-lasting disruption than the notification outage. The notification service outage (ISSUE-187) on March 3rd was a complete outage but lasted only about 22 minutes. The data pipeline slowdown (ISSUE-298) was a 3x latency regression (P95 ~4s to ~13s) that persisted from March 7th until the fix on March 9th — roughly two days of degraded performance. So while the notification outage was more severe (full downtime), the pipeline slowdown lasted far longer in duration. The notification outage was caused by an unthrottled backfill exceeding the service's event-rate limit; the pipeline slowdown by an O(n^2) enrichment query introduced in commit c7f3a2."
+  }
+]

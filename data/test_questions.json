@@ -1,0 +1,34 @@
+[
+  {
+    "id": "qt_001",
+    "type": "release_delay",
+    "asked_by": "lisa_wang",
+    "channel": "#engineering",
+    "timestamp": "2024-03-22T09:00:00Z",
+    "text": "Why was the auth-service v1.8 release delayed?"
+  },
+  {
+    "id": "qt_002",
+    "type": "production_incident",
+    "asked_by": "lisa_wang",
+    "channel": "#incidents",
+    "timestamp": "2024-03-21T15:00:00Z",
+    "text": "What caused the API gateway latency spike on March 21st?"
+  },
+  {
+    "id": "qt_003",
+    "type": "absence",
+    "asked_by": "alex_rivera",
+    "channel": "#engineering",
+    "timestamp": "2024-03-23T11:00:00Z",
+    "text": "Why did we choose Kubernetes over ECS for container orchestration?"
+  },
+  {
+    "id": "qt_004",
+    "type": "comparison",
+    "asked_by": "lisa_wang",
+    "channel": "#engineering",
+    "timestamp": "2024-03-23T14:00:00Z",
+    "text": "Which incident caused a longer user-facing disruption — the March 3rd notification outage or the March 8th data pipeline slowdown — and why?"
+  }
+]

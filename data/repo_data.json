@@ -1,0 +1,123 @@
+[
+  {
+    "id": "pr_089",
+    "title": "Add transactions_v2 table for multi-currency support",
+    "author": "jordan_kim",
+    "service": "payment-service",
+    "status": "merged",
+    "merged_at": "2024-03-11",
+    "reviewers": ["marcus_johnson"],
+    "dba_review": false,
+    "description": "Adds a new transactions_v2 table with DECIMAL(19,4) precision for multi-currency amounts. Includes migration script. Part of the multi-currency feature work.",
+    "commits": [
+      { "hash": "a1b2c3", "message": "Add transactions_v2 table migration", "date": "2024-03-10" },
+      { "hash": "d4e5f6", "message": "Add model and repository for transactions_v2", "date": "2024-03-10" },
+      { "hash": "g7h8i9", "message": "Wire up transactions_v2 in payment flow", "date": "2024-03-11" }
+    ],
+    "comments": [
+      { "user": "marcus_johnson", "text": "LGTM. Ship it." }
+    ]
+  },
+  {
+    "id": "pr_076",
+    "title": "Historical shipment data backfill job",
+    "author": "priya_patel",
+    "service": "data-pipeline",
+    "status": "merged",
+    "merged_at": "2024-03-02",
+    "reviewers": ["sam_taylor"],
+    "description": "Backfill job to reprocess 5 years of historical shipment data and re-emit enriched events. Required for the new analytics dashboard.",
+    "commits": [
+      { "hash": "j1k2l3", "message": "Add historical backfill job", "date": "2024-03-01" },
+      { "hash": "m4n5o6", "message": "Add backfill CLI entrypoint", "date": "2024-03-02" }
+    ],
+    "comments": [
+      { "user": "sam_taylor", "text": "Looks good. How long do you expect the backfill to run?" },
+      { "user": "priya_patel", "text": "Rough estimate is 6-8 hours. I'll kick it off Monday morning." }
+    ]
+  },
+  {
+    "id": "pr_081",
+    "title": "Shipment enrichment: add carrier metadata lookup",
+    "author": "priya_patel",
+    "service": "data-pipeline",
+    "status": "merged",
+    "merged_at": "2024-03-06",
+    "reviewers": ["sam_taylor"],
+    "description": "Enriches shipment events with carrier metadata (carrier name, SLA tier, region). Adds a lookup step in the enrichment pipeline.",
+    "commits": [
+      { "hash": "c7f3a2", "message": "Add carrier metadata enrichment step", "date": "2024-03-05" },
+      { "hash": "p7q8r9", "message": "Add carrier metadata tests", "date": "2024-03-06" }
+    ],
+    "comments": [
+      { "user": "sam_taylor", "text": "Nice. The lookup logic looks straightforward." }
+    ]
+  },
+  {
+    "id": "pr_091",
+    "title": "Payment service OAuth 2.0 granular scopes - WIP",
+    "author": "jordan_kim",
+    "service": "payment-service",
+    "status": "open",
+    "created_at": "2024-03-14",
+    "reviewers": [],
+    "description": "Implements granular OAuth 2.0 scopes for payment service: payments:read, payments:write, payments:refund. Required by auth-service redesign (ISSUE-267, ISSUE-301). WIP — token validation middleware in progress.",
+    "commits": [
+      { "hash": "s1t2u3", "message": "Define OAuth scope constants", "date": "2024-03-14" },
+      { "hash": "v4w5x6", "message": "Add scope validation to payment endpoints", "date": "2024-03-17" }
+    ],
+    "comments": []
+  },
+  {
+    "id": "pr_085",
+    "title": "Transfer API Gateway ownership to Platform Team",
+    "author": "sarah_chen",
+    "service": "api-gateway",
+    "status": "merged",
+    "merged_at": "2023-12-18",
+    "reviewers": ["marcus_johnson", "lisa_wang"],
+    "description": "Updates CODEOWNERS, runbooks, and on-call rotation to reflect API Gateway moving to Platform Team ownership. Decided in Q4 architecture review — gateway is tightly coupled with auth-service token validation and required Platform expertise that Commerce Team doesn't have.",
+    "commits": [
+      { "hash": "y7z8a1", "message": "Update CODEOWNERS for api-gateway", "date": "2023-12-18" },
+      { "hash": "b2c3d4", "message": "Update runbook owner references", "date": "2023-12-18" }
+    ],
+    "comments": [
+      { "user": "marcus_johnson", "text": "Agreed on the transfer. My team was struggling to maintain it without platform context. Good call." }
+    ]
+  },
+  {
+    "id": "pr_092",
+    "title": "Switch JWT signing from HS256 to RS256",
+    "author": "alex_rivera",
+    "service": "auth-service",
+    "status": "merged",
+    "merged_at": "2024-03-18",
+    "reviewers": ["sarah_chen"],
+    "security_review": false,
+    "description": "Updates the JWT signing algorithm config from HS256 to RS256 for the v1.8 release. Config-only change. Part of the Q2 compliance hardening.",
+    "commits": [
+      { "hash": "k1l2m3", "message": "Switch JWT signing config to RS256", "date": "2024-03-18" }
+    ],
+    "comments": [
+      { "user": "sarah_chen", "text": "Code LGTM. Did this get security review?" },
+      { "user": "alex_rivera", "text": "It's config-only, I think we're fine. Merging to hit the deadline." }
+    ]
+  },
+  {
+    "id": "pr_093",
+    "title": "Historical session analytics job",
+    "author": "sam_taylor",
+    "service": "data-pipeline",
+    "status": "merged",
+    "merged_at": "2024-03-20",
+    "reviewers": ["priya_patel"],
+    "description": "Adds a batch job that re-validates all historical user sessions through the API gateway token-validation endpoint to build the new session analytics dataset. Processes ~2M historical sessions.",
+    "commits": [
+      { "hash": "n4o5p6", "message": "Add historical session analytics job", "date": "2024-03-20" }
+    ],
+    "comments": [
+      { "user": "priya_patel", "text": "How fast does it call the validation endpoint?" },
+      { "user": "sam_taylor", "text": "As fast as it can — should be fine, it's read-only validation." }
+    ]
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "company": {
+    "name": "Velociti Tech",
+    "description": "B2B SaaS platform for logistics and supply chain management",
+    "size": "~80 employees"
+  },
+  "teams": [
+    {
+      "id": "team_platform",
+      "name": "Platform Team",
+      "lead": "sarah_chen",
+      "members": ["sarah_chen", "alex_rivera", "david_park"],
+      "owns": ["auth-service", "api-gateway"]
+    },
+    {
+      "id": "team_commerce",
+      "name": "Commerce Team",
+      "lead": "marcus_johnson",
+      "members": ["marcus_johnson", "jordan_kim", "nina_ross"],
+      "owns": ["payment-service"]
+    },
+    {
+      "id": "team_data",
+      "name": "Data Team",
+      "lead": "priya_patel",
+      "members": ["priya_patel", "sam_taylor"],
+      "owns": ["data-pipeline", "notification-service"]
+    }
+  ],
+  "services": [
+    { "id": "auth-service", "name": "Auth Service", "description": "User authentication and session management", "owner": "team_platform" },
+    { "id": "api-gateway", "name": "API Gateway", "description": "Request routing, rate limiting, and auth token validation", "owner": "team_platform" },
+    { "id": "payment-service", "name": "Payment Service", "description": "Payment processing and billing", "owner": "team_commerce" },
+    { "id": "data-pipeline", "name": "Data Pipeline", "description": "ETL jobs, event streaming, and data backfills", "owner": "team_data" },
+    { "id": "notification-service", "name": "Notification Service", "description": "Email and SMS notifications triggered by platform events", "owner": "team_data" }
+  ],
+  "people": [
+    { "id": "sarah_chen",    "name": "Sarah Chen",    "role": "Platform Team Lead",   "joined": "2021-03" },
+    { "id": "alex_rivera",   "name": "Alex Rivera",   "role": "Senior Engineer",      "joined": "2021-07", "team": "team_platform" },
+    { "id": "david_park",    "name": "David Park",    "role": "DevOps Engineer",      "joined": "2022-01", "team": "team_platform" },
+    { "id": "marcus_johnson","name": "Marcus Johnson","role": "Commerce Team Lead",   "joined": "2021-05" },
+    { "id": "jordan_kim",    "name": "Jordan Kim",    "role": "Engineer",             "joined": "2023-12", "team": "team_commerce" },
+    { "id": "nina_ross",     "name": "Nina Ross",     "role": "Senior Engineer",      "joined": "2022-06", "team": "team_commerce" },
+    { "id": "priya_patel",   "name": "Priya Patel",   "role": "Data Team Lead",       "joined": "2021-09" },
+    { "id": "sam_taylor",    "name": "Sam Taylor",    "role": "Engineer",             "joined": "2022-11", "team": "team_data" },
+    { "id": "lisa_wang",     "name": "Lisa Wang",     "role": "CTO",                  "joined": "2020-06" }
+  ]
+}

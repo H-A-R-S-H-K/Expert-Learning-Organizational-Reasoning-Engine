@@ -1,0 +1,96 @@
+[
+  {
+    "id": "slack_001",
+    "channel": "#deployments",
+    "date": "2024-03-12",
+    "topic": "payment-service v2.3.1 release",
+    "messages": [
+      { "user": "jordan_kim",    "timestamp": "09:02", "text": "Starting the v2.3.1 deploy to staging now." },
+      { "user": "jordan_kim",    "timestamp": "09:18", "text": "Deploy failed. Getting a DB migration error. Looking into it." },
+      { "user": "marcus_johnson","timestamp": "09:21", "text": "What's the error?" },
+      { "user": "jordan_kim",    "timestamp": "09:25", "text": "Migration for transactions_v2 table is failing. Column type mismatch." },
+      { "user": "nina_ross",     "timestamp": "09:31", "text": "Did you run this through DBA review?" },
+      { "user": "jordan_kim",    "timestamp": "09:33", "text": "Didn't know that was required. Where is that documented?" },
+      { "user": "nina_ross",     "timestamp": "09:35", "text": "It's in the deployment runbook. Schema changes need DBA sign-off before staging." },
+      { "user": "marcus_johnson","timestamp": "09:40", "text": "Let's get David on this. Jordan, open a review request with him." },
+      { "user": "jordan_kim",    "timestamp": "09:42", "text": "On it. Release will be delayed by at least a day." },
+      { "user": "sarah_chen",    "timestamp": "10:05", "text": "Flagging this for the retrospective — we should add a PR checklist item for DBA review on schema changes." }
+    ]
+  },
+  {
+    "id": "slack_002",
+    "channel": "#incidents",
+    "date": "2024-03-03",
+    "topic": "Notification service outage",
+    "messages": [
+      { "user": "sam_taylor",   "timestamp": "14:03", "text": "Notification service is down. Users not receiving emails or SMS. Investigating." },
+      { "user": "priya_patel",  "timestamp": "14:06", "text": "I'll check the data pipeline — we kicked off the historical backfill job this morning." },
+      { "user": "sam_taylor",   "timestamp": "14:12", "text": "Connection pool is exhausted. We're hitting 100/100 connections." },
+      { "user": "priya_patel",  "timestamp": "14:15", "text": "The backfill job is emitting ~8000 events/min. That's way more than normal." },
+      { "user": "sam_taylor",   "timestamp": "14:18", "text": "The notification service can't handle that volume. Pausing the backfill now." },
+      { "user": "sam_taylor",   "timestamp": "14:24", "text": "Service recovering. Connection pool back to 12/100." },
+      { "user": "lisa_wang",    "timestamp": "14:30", "text": "How long was the outage?" },
+      { "user": "sam_taylor",   "timestamp": "14:31", "text": "About 22 minutes. All notifications queued during outage are being replayed." },
+      { "user": "priya_patel",  "timestamp": "14:45", "text": "I'll add rate limiting to the backfill job. Should have done this before launch." }
+    ]
+  },
+  {
+    "id": "slack_003",
+    "channel": "#engineering",
+    "date": "2024-03-18",
+    "topic": "Q2 auth redesign milestone status",
+    "messages": [
+      { "user": "sarah_chen",    "timestamp": "11:00", "text": "Quick status check — auth redesign is currently blocked. @marcus_johnson any update on the OAuth scope changes from Commerce?" },
+      { "user": "marcus_johnson","timestamp": "11:08", "text": "Jordan is on it but he's been pulled into the v2.3.1 release fallout. Estimate is end of this week." },
+      { "user": "sarah_chen",    "timestamp": "11:10", "text": "That pushes our Phase 1 completion to at least March 28. Lisa will not be happy." },
+      { "user": "alex_rivera",   "timestamp": "11:15", "text": "Is there anything we can parallelize on our end while waiting?" },
+      { "user": "sarah_chen",    "timestamp": "11:17", "text": "Not really — the OAuth scopes are a hard dependency for the token refresh flow." },
+      { "user": "jordan_kim",    "timestamp": "11:30", "text": "I can prioritize the OAuth scope changes if Marcus can take over the release monitoring." },
+      { "user": "marcus_johnson","timestamp": "11:32", "text": "Deal. Jordan, focus on ISSUE-267. I'll handle the release." }
+    ]
+  },
+  {
+    "id": "slack_004",
+    "channel": "#data-team",
+    "date": "2024-03-08",
+    "topic": "Data pipeline performance degradation",
+    "messages": [
+      { "user": "sam_taylor",  "timestamp": "09:45", "text": "Pipeline jobs are running 3x slower than last week. P95 latency went from 4s to 13s." },
+      { "user": "priya_patel", "timestamp": "09:52", "text": "Let me check recent commits. We merged a few things last week." },
+      { "user": "priya_patel", "timestamp": "10:05", "text": "Found it — commit c7f3a2 added a nested loop for enrichment logic. It's doing a full table scan on each event." },
+      { "user": "sam_taylor",  "timestamp": "10:08", "text": "That would do it. The events table has 40M rows." },
+      { "user": "priya_patel", "timestamp": "10:10", "text": "I'll rewrite it with an indexed lookup. Should have been caught in review." },
+      { "user": "sam_taylor",  "timestamp": "10:12", "text": "Also worth adding a query time assertion in our CI pipeline going forward." }
+    ]
+  },
+  {
+    "id": "slack_005",
+    "channel": "#deployments",
+    "date": "2024-03-19",
+    "topic": "auth-service v1.8 release",
+    "messages": [
+      { "user": "alex_rivera", "timestamp": "10:15", "text": "Deploying auth-service v1.8 to staging — includes the JWT signing config update." },
+      { "user": "alex_rivera", "timestamp": "10:32", "text": "Staging is rejecting all tokens after the deploy. Token validation failing across the board." },
+      { "user": "david_park",  "timestamp": "10:38", "text": "Did this change go through security review? Any change to token signing needs security sign-off." },
+      { "user": "alex_rivera", "timestamp": "10:41", "text": "I thought security review was only for code changes, not config. This was just a signing config update." },
+      { "user": "david_park",  "timestamp": "10:45", "text": "No — the runbook says any auth or token logic change, including config. The new signing key was never registered with the validation service." },
+      { "user": "sarah_chen",  "timestamp": "10:52", "text": "We were rushing this for the Q2 compliance deadline. Let's pause and get security to review it properly." },
+      { "user": "alex_rivera", "timestamp": "10:55", "text": "Understood. Release will slip a few days while security reviews. My mistake on the policy." }
+    ]
+  },
+  {
+    "id": "slack_006",
+    "channel": "#incidents",
+    "date": "2024-03-21",
+    "topic": "API gateway latency spike",
+    "messages": [
+      { "user": "david_park",  "timestamp": "13:20", "text": "API gateway P95 latency just jumped from 80ms to 1.9s. All services affected. Investigating." },
+      { "user": "sarah_chen",  "timestamp": "13:24", "text": "Anything deployed recently?" },
+      { "user": "david_park",  "timestamp": "13:29", "text": "No gateway deploys. But I'm seeing a flood of token-validation calls — way above normal volume." },
+      { "user": "sam_taylor",  "timestamp": "13:33", "text": "That might be us. We launched the historical session analytics job this morning. It validates each past session through the gateway." },
+      { "user": "david_park",  "timestamp": "13:36", "text": "It's hitting ~6000 req/min on the validation endpoint. The gateway rate limit per upstream is 2000 req/min. We're 3x over." },
+      { "user": "sam_taylor",  "timestamp": "13:40", "text": "Throttling the job now. Sorry — I didn't account for the gateway rate limit." },
+      { "user": "david_park",  "timestamp": "13:48", "text": "Latency recovering. P95 back to 95ms. Total spike lasted about 35 minutes." }
+    ]
+  }
+]

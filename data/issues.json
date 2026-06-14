@@ -1,0 +1,127 @@
+[
+  {
+    "id": "ISSUE-234",
+    "title": "Payment service staging deployment failure - v2.3.1",
+    "type": "bug",
+    "status": "resolved",
+    "priority": "high",
+    "assignee": "jordan_kim",
+    "reporter": "jordan_kim",
+    "created": "2024-03-12",
+    "resolved": "2024-03-14",
+    "labels": ["payment-service", "deployment", "database"],
+    "description": "v2.3.1 staging deploy failed with DB migration error on transactions_v2 table. Migration script attempted to add a DECIMAL(19,4) column but the existing schema had it as DECIMAL(10,2) in the local dev environment.",
+    "comments": [
+      { "user": "david_park",    "date": "2024-03-12", "text": "Reviewed the migration. The type mismatch is the immediate cause but the real issue is that PR #89 was merged without DBA review. Per our runbook, any schema change to a financial table requires DBA sign-off." },
+      { "user": "jordan_kim",    "date": "2024-03-12", "text": "I wasn't aware of this requirement. I've been on the team for 3 months and it wasn't in the PR template." },
+      { "user": "marcus_johnson","date": "2024-03-13", "text": "David has reviewed and approved the corrected migration. Re-deploying tomorrow." },
+      { "user": "david_park",    "date": "2024-03-14", "text": "Deploy successful. Adding DBA review checkbox to the PR template so this doesn't happen again." }
+    ]
+  },
+  {
+    "id": "ISSUE-187",
+    "title": "Notification service outage - connection pool exhausted",
+    "type": "incident",
+    "status": "resolved",
+    "priority": "critical",
+    "assignee": "sam_taylor",
+    "reporter": "sam_taylor",
+    "created": "2024-03-03",
+    "resolved": "2024-03-03",
+    "labels": ["notification-service", "data-pipeline", "incident"],
+    "description": "Notification service went down for 22 minutes (14:03–14:25). Connection pool hit max capacity of 100. Root cause: historical data backfill job launched by Data Team emitting ~8000 events/min vs normal 200 events/min.",
+    "comments": [
+      { "user": "priya_patel", "date": "2024-03-03", "text": "The backfill job was processing 5 years of historical shipment data. I underestimated the event emission rate. No rate limiting was in place." },
+      { "user": "sam_taylor",  "date": "2024-03-03", "text": "Notification service architecture doc specifies max 500 events/min sustained load. The backfill exceeded this by 16x." },
+      { "user": "priya_patel", "date": "2024-03-04", "text": "Added rate limiting: 400 events/min cap on backfill jobs. Also added a runbook entry requiring load estimates before any backfill over 1M records." }
+    ]
+  },
+  {
+    "id": "ISSUE-267",
+    "title": "Payment service - add OAuth 2.0 scopes for auth redesign",
+    "type": "feature",
+    "status": "in_progress",
+    "priority": "high",
+    "assignee": "jordan_kim",
+    "reporter": "sarah_chen",
+    "created": "2024-03-01",
+    "labels": ["payment-service", "auth-service", "oauth", "dependency"],
+    "description": "Auth redesign (ISSUE-301) requires payment service to expose granular OAuth 2.0 scopes: payments:read, payments:write, payments:refund. Currently all payment operations share a single scope.",
+    "comments": [
+      { "user": "alex_rivera",   "date": "2024-03-01", "text": "This is a hard blocker for the token refresh flow in the auth redesign. We cannot proceed with Phase 1 completion without it." },
+      { "user": "jordan_kim",    "date": "2024-03-05", "text": "Started implementation. Scope definitions are done, working on the token validation middleware." },
+      { "user": "marcus_johnson","date": "2024-03-18", "text": "Jordan's capacity was reduced this week due to ISSUE-234 fallout. Estimate slipped to March 22." }
+    ]
+  },
+  {
+    "id": "ISSUE-301",
+    "title": "Q2 milestone: Auth service redesign - Phase 1",
+    "type": "milestone",
+    "status": "blocked",
+    "priority": "high",
+    "assignee": "sarah_chen",
+    "reporter": "lisa_wang",
+    "created": "2024-02-15",
+    "due_date": "2024-03-22",
+    "labels": ["auth-service", "milestone", "q2"],
+    "description": "Phase 1 of the authentication redesign. Includes: token refresh flow overhaul, granular OAuth scope support, session management improvements. Required for compliance audit in Q3.",
+    "comments": [
+      { "user": "sarah_chen",  "date": "2024-03-18", "text": "Blocked on ISSUE-267. OAuth scope changes in payment service are a hard dependency for the token refresh flow." },
+      { "user": "lisa_wang",   "date": "2024-03-18", "text": "This needs to be resolved before the Q3 compliance audit prep begins. Escalating if not unblocked by March 22." },
+      { "user": "sarah_chen",  "date": "2024-03-19", "text": "Jordan has deprioritized release monitoring to focus on ISSUE-267. Revised estimate: March 25." }
+    ]
+  },
+  {
+    "id": "ISSUE-298",
+    "title": "Data pipeline P95 latency regression - 3x slowdown",
+    "type": "bug",
+    "status": "resolved",
+    "priority": "medium",
+    "assignee": "priya_patel",
+    "reporter": "sam_taylor",
+    "created": "2024-03-08",
+    "resolved": "2024-03-09",
+    "labels": ["data-pipeline", "performance"],
+    "description": "Pipeline job P95 latency increased from ~4s to ~13s starting March 7. Affects all enrichment jobs.",
+    "comments": [
+      { "user": "priya_patel", "date": "2024-03-08", "text": "Root cause: commit c7f3a2 (merged March 6) added nested loop in the shipment enrichment job. The inner loop queries the events table without an index — full table scan on every event. Events table has 40M rows." },
+      { "user": "sam_taylor",  "date": "2024-03-08", "text": "That explains it. The enrichment step went from O(n) to O(n²)." },
+      { "user": "priya_patel", "date": "2024-03-09", "text": "Fixed with indexed lookup. Latency back to 3.8s P95. Adding a query time regression test to CI." }
+    ]
+  },
+  {
+    "id": "ISSUE-312",
+    "title": "Auth-service v1.8 staging failure - token validation errors",
+    "type": "bug",
+    "status": "resolved",
+    "priority": "high",
+    "assignee": "alex_rivera",
+    "reporter": "alex_rivera",
+    "created": "2024-03-19",
+    "resolved": "2024-03-22",
+    "labels": ["auth-service", "deployment", "security"],
+    "description": "auth-service v1.8 staging deploy caused all token validations to fail. PR #92 changed the JWT signing algorithm config (HS256 to RS256) but the new public key was never registered with the validation service, because the change skipped the mandatory security review.",
+    "comments": [
+      { "user": "david_park", "date": "2024-03-19", "text": "Immediate cause is the unregistered signing key. Root cause: PR #92 skipped security review. Per the auth-service runbook, ANY change to authentication or token logic — including config — requires security sign-off before staging." },
+      { "user": "alex_rivera", "date": "2024-03-19", "text": "I misread the policy. I assumed config-only changes were exempt from security review. They are not." },
+      { "user": "sarah_chen", "date": "2024-03-22", "text": "Security reviewed and approved the corrected change. Release delayed 3 days. Clarifying the runbook to explicitly state config changes are in scope." }
+    ]
+  },
+  {
+    "id": "ISSUE-315",
+    "title": "API gateway P95 latency spike - rate limit exhaustion",
+    "type": "incident",
+    "status": "resolved",
+    "priority": "critical",
+    "assignee": "david_park",
+    "reporter": "david_park",
+    "created": "2024-03-21",
+    "resolved": "2024-03-21",
+    "labels": ["api-gateway", "data-pipeline", "incident", "performance"],
+    "description": "API gateway P95 latency spiked from 80ms to ~1.9s for 35 minutes (13:20-13:55). Root cause: the historical session analytics job (PR #93) validated past sessions through the gateway's token-validation endpoint at ~6000 req/min, 3x the documented per-upstream rate limit of 2000 req/min. The gateway has no backpressure, so the overload degraded latency for all services.",
+    "comments": [
+      { "user": "david_park", "date": "2024-03-21", "text": "The analytics job exceeded the gateway's documented rate limit by 3x. Same class of issue as the notification outage (ISSUE-187) — a bulk job ignoring a documented capacity limit." },
+      { "user": "sam_taylor", "date": "2024-03-21", "text": "Throttled the job to 1500 req/min. I didn't check the gateway rate limit before launching. Adding a rate check to our job launch checklist." }
+    ]
+  }
+]

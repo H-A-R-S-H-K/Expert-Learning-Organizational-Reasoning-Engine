@@ -1,0 +1,16 @@
+{
+  "training_set": [
+    { "id": "q_001", "type": "release_delay", "tests": "root cause behind a delayed release; retrieval gap (key ticket is semantically mismatched)" },
+    { "id": "q_002", "type": "production_incident", "tests": "cause of an outage requiring capacity-limit reasoning" },
+    { "id": "q_003", "type": "milestone_blocked", "tests": "cross-service dependency chain blocking a milestone" },
+    { "id": "q_004", "type": "performance_degradation", "tests": "tracing a slowdown to a specific commit" },
+    { "id": "q_005", "type": "ownership_change", "tests": "who owns a service and the rationale behind an ownership transfer" }
+  ],
+  "test_set": [
+    { "id": "qt_001", "type": "release_delay", "transfers_from": "q_001", "tests": "same strategy (check mandatory cross-team approval + engineer's misunderstanding of policy), different facts (security review on auth, not DBA on payments)" },
+    { "id": "qt_002", "type": "production_incident", "transfers_from": "q_002", "tests": "same strategy (bulk job exceeding a documented capacity limit), different facts (gateway rate limit, not notification throughput)" },
+    { "id": "qt_003", "type": "absence", "transfers_from": null, "tests": "fail gracefully — answer is absent from the knowledge base; must abstain and lower confidence" },
+    { "id": "qt_004", "type": "comparison", "transfers_from": null, "tests": "comparison reasoning across two incident tickets (ISSUE-187 vs ISSUE-298)" }
+  ],
+  "methodology": "Training questions receive expert corrections that build the strategy library. Test questions are answered using that library and scored against held-out ground truth; their ground-truth answers are NEVER used to create strategies. qt_001/qt_002 measure transfer learning; qt_003 measures fail-gracefully; qt_004 measures comparison reasoning."
+}

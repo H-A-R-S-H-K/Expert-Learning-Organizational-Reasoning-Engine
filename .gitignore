@@ -1,0 +1,21 @@
+# Secrets — never commit the API key
+.env
+
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Generated / runtime artifacts (rebuilt by the code)
+chroma_db/
+*.db
+results/
+
+# OS
+.DS_Store
+
+# Internal planning + original assignment brief (not part of the deliverable)
+PLAN.md
+*.docx

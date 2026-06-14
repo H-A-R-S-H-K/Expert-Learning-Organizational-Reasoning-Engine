@@ -1,0 +1,37 @@
+[
+  {
+    "id": "q_001",
+    "asked_by": "lisa_wang",
+    "channel": "#engineering",
+    "timestamp": "2024-03-15T09:00:00Z",
+    "text": "Why was the payment service v2.3.1 release delayed?"
+  },
+  {
+    "id": "q_002",
+    "asked_by": "lisa_wang",
+    "channel": "#incidents",
+    "timestamp": "2024-03-04T09:00:00Z",
+    "text": "What caused the notification service outage on March 3rd?"
+  },
+  {
+    "id": "q_003",
+    "asked_by": "lisa_wang",
+    "channel": "#engineering",
+    "timestamp": "2024-03-19T10:00:00Z",
+    "text": "What is blocking the Q2 authentication redesign milestone?"
+  },
+  {
+    "id": "q_004",
+    "asked_by": "lisa_wang",
+    "channel": "#data-team",
+    "timestamp": "2024-03-09T09:00:00Z",
+    "text": "Why is the data pipeline running slower than usual this week?"
+  },
+  {
+    "id": "q_005",
+    "asked_by": "alex_rivera",
+    "channel": "#engineering",
+    "timestamp": "2024-03-20T11:00:00Z",
+    "text": "Who owns the API Gateway service and why was it moved from the Commerce team?"
+  }
+]

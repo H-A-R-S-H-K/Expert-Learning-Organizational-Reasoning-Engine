@@ -1,0 +1,27 @@
+[
+  {
+    "question_id": "q_001",
+    "answered_by": "marcus_johnson",
+    "answer": "The v2.3.1 release was delayed because PR #89 introduced a schema change to a financial table (transactions_v2) without going through the mandatory DBA review process. Per the payment service deployment runbook, any schema change to a financial table requires DBA sign-off from David Park before a staging deploy. Jordan Kim, who opened PR #89, was unaware of this requirement — he joined the team 3 months ago and the requirement was not in the PR template at the time. The migration failed in staging due to a DECIMAL type mismatch that would have been caught in DBA review. The release was delayed by 2 days while David reviewed and approved the corrected migration. Going forward, a DBA review checkbox has been added to the PR template."
+  },
+  {
+    "question_id": "q_002",
+    "answered_by": "priya_patel",
+    "answer": "The outage was caused by a historical data backfill job I launched on March 3rd to reprocess 5 years of shipment data. The job had no rate limiting and emitted approximately 8000 events per minute into the data pipeline event stream. The notification service, which consumes those events, has a connection pool limit of 100 concurrent connections and a safe throughput limit of 500 events/min (documented in its architecture wiki). The backfill exceeded this by 16x, exhausting the connection pool within minutes. The service was down for 22 minutes. The fix was pausing the backfill job to let the service recover. I've since added rate limiting to the backfill (capped at 400 events/min) and updated the backfill guidelines wiki to require load estimation and rate limiting for any backfill over 1M records."
+  },
+  {
+    "question_id": "q_003",
+    "answered_by": "sarah_chen",
+    "answer": "The Q2 auth redesign Phase 1 (ISSUE-301) is blocked on ISSUE-267 — payment service needs to expose granular OAuth 2.0 scopes (payments:read, payments:write, payments:refund) before the auth service token refresh flow can be updated. This dependency is documented in ADR-012. Jordan Kim owns ISSUE-267 and has an open PR (#91) in progress. His capacity was reduced this week because he was also handling the fallout from the v2.3.1 release delay (ISSUE-234). Marcus Johnson has since taken over release monitoring so Jordan can focus on ISSUE-267. The revised Phase 1 completion estimate is March 25. This is time-sensitive because Phase 1 must be complete before Q3 compliance audit prep begins."
+  },
+  {
+    "question_id": "q_004",
+    "answered_by": "priya_patel",
+    "answer": "The slowdown was introduced by commit c7f3a2, merged on March 6 in PR #81 (carrier metadata enrichment). The commit added a nested loop in the shipment enrichment step that performs a full table scan on the events table (40M rows) for every event processed. This changed the enrichment step from O(n) to O(n²) complexity, causing P95 latency to jump from ~4s to ~13s. The fix (indexed lookup) was deployed on March 9 and latency returned to ~3.8s. A query time regression test has been added to CI to catch this class of issue in future."
+  },
+  {
+    "question_id": "q_005",
+    "answered_by": "sarah_chen",
+    "answer": "The API Gateway is owned by the Platform Team (lead: Sarah Chen, on-call: David Park). It was transferred from the Commerce Team in December 2023 following the Q4 architecture review. The reason for the transfer was that the gateway became tightly coupled with the auth-service token validation logic during 2023 — changes to the gateway increasingly required deep knowledge of the auth-service internals, which the Commerce Team didn't have. Marcus Johnson agreed to the transfer as his team was struggling to maintain it. The ownership change is reflected in PR #85 (CODEOWNERS update) and the service ownership registry."
+  }
+]

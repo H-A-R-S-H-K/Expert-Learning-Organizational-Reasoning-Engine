@@ -1,0 +1,51 @@
+[
+  {
+    "id": "wiki_001",
+    "title": "Payment Service - Deployment Runbook",
+    "owner": "marcus_johnson",
+    "last_updated": "2024-01-20",
+    "content": "## Payment Service Deployment Runbook\n\n### Pre-deployment Checklist\n1. All tests passing in CI.\n2. Code review approved by at least one senior engineer.\n3. **Schema changes require DBA review and sign-off before staging deploy.** Open a DBA review request and attach it to the PR. Contact David Park (DevOps) for DBA reviews.\n4. For payment table changes: compliance review required if the change affects transaction records or audit logs.\n5. Notify #deployments channel before starting.\n\n### Staging Deploy Steps\n1. Merge PR to main.\n2. Trigger staging pipeline in CI.\n3. Verify migration completes without errors.\n4. Run smoke tests against staging environment.\n5. Get sign-off from Commerce Team Lead before promoting to production.\n\n### Rollback Procedure\nIf staging deploy fails, revert the migration manually using the rollback script in `/scripts/db/rollback.sh`. Do not force-push to main."
+  },
+  {
+    "id": "wiki_002",
+    "title": "Notification Service - Architecture Overview",
+    "owner": "sam_taylor",
+    "last_updated": "2024-02-10",
+    "content": "## Notification Service Architecture\n\n### Overview\nThe notification service consumes events from the data pipeline's event stream and dispatches email/SMS notifications to users.\n\n### Dependencies\n- **Data Pipeline**: Primary event source. Notifications are triggered by shipment status events emitted by the pipeline.\n- **SendGrid**: Email delivery.\n- **Twilio**: SMS delivery.\n\n### Capacity Limits\n- Connection pool: max 100 concurrent connections.\n- Sustained event throughput: max 500 events/min. Above this, the service begins dropping connections.\n- Burst tolerance: up to 1000 events/min for under 30 seconds.\n\n### Known Constraints\nThe service does not have backpressure handling. If the data pipeline emits events faster than the service can process them, the connection pool will be exhausted. Any bulk jobs (backfills, migrations) that emit events must be rate-limited to stay under 400 events/min to leave headroom."
+  },
+  {
+    "id": "wiki_003",
+    "title": "Auth Service Redesign - Architecture Decision Record (ADR-012)",
+    "owner": "sarah_chen",
+    "last_updated": "2024-02-20",
+    "content": "## ADR-012: Granular OAuth Scopes for Auth Service Redesign (Phase 1)\n\n### Status\nAccepted\n\n### Context\nThe auth service currently issues a single monolithic OAuth scope per service. This prevents fine-grained, least-privilege access control and is a hard blocker for our Q3 SOC 2 Type II compliance audit. We need per-operation authorization, starting with the highest-risk service (payments).\n\n### Decision\nRefactor token issuance and the refresh flow to support per-service granular OAuth 2.0 scopes. Phase 1 introduces payment-service scopes (payments:read, payments:write, payments:refund).\n\n### Consequences\n- Easier: least-privilege access control; satisfies the Q3 compliance audit requirement.\n- Harder (dependency): the payment service must expose the new OAuth scopes BEFORE the auth-service token refresh flow can be updated (tracked in ISSUE-267). No auth-redesign work can ship until ISSUE-267 is resolved, making it a hard blocker for the Phase 1 milestone (ISSUE-301). Target: end of Q2, ahead of Q3 audit prep."
+  },
+  {
+    "id": "wiki_004",
+    "title": "Data Pipeline - Backfill Job Guidelines",
+    "owner": "priya_patel",
+    "last_updated": "2024-03-04",
+    "content": "## Data Pipeline - Backfill Job Guidelines\n\n### When to Use a Backfill\nBackfill jobs reprocess historical data and re-emit events. Use when: correcting bad data, populating new fields, or migrating to a new schema.\n\n### Pre-launch Requirements (added 2024-03-04)\n1. Estimate total event emission volume: records × events_per_record.\n2. Calculate emission rate: do not exceed 400 events/min (notification service limit).\n3. Add a rate limiter to the job (use the `RateLimitedEmitter` utility in `data_pipeline/utils/`).\n4. For backfills over 1M records: get approval from Data Team Lead and notify #data-team.\n5. Schedule large backfills during off-peak hours (10pm–6am UTC).\n\n### Historical Incident\nOn 2024-03-03, an unthrottled backfill of 5 years of shipment data caused a 22-minute notification service outage by emitting 8000 events/min — 16x the safe threshold. See ISSUE-187."
+  },
+  {
+    "id": "wiki_005",
+    "title": "Service Ownership Registry",
+    "owner": "lisa_wang",
+    "last_updated": "2024-03-01",
+    "content": "## Service Ownership Registry\n\n| Service | Owning Team | Team Lead | On-call Primary |\n|---|---|---|---|\n| auth-service | Platform Team | Sarah Chen | Alex Rivera |\n| api-gateway | Platform Team | Sarah Chen | David Park |\n| payment-service | Commerce Team | Marcus Johnson | Nina Ross |\n| data-pipeline | Data Team | Priya Patel | Priya Patel |\n| notification-service | Data Team | Priya Patel | Sam Taylor |\n\n### Notes\n- API Gateway was originally owned by the Commerce Team (until Dec 2023). Ownership transferred to Platform Team after the Q4 architecture review — it was tightly coupled with auth-service and required Platform expertise to maintain.\n- For escalations outside business hours, use PagerDuty."
+  },
+  {
+    "id": "wiki_006",
+    "title": "Auth Service - Deployment Runbook",
+    "owner": "sarah_chen",
+    "last_updated": "2024-02-28",
+    "content": "## Auth Service Deployment Runbook\n\n### Pre-deployment Checklist\n1. All tests passing in CI.\n2. Code review approved by a Platform Team senior engineer.\n3. **Security review is mandatory for ANY change to authentication or token logic — including configuration changes** (signing algorithms, key rotation, scope definitions, session timeouts). Do not treat config-only changes as exempt. Contact the security reviewer before staging deploy.\n4. Token signing key changes must be registered with the validation service as part of the security review.\n\n### Staging Deploy Steps\n1. Merge PR to main after approvals.\n2. Trigger staging pipeline.\n3. Verify token issuance and validation succeed end-to-end.\n4. Get sign-off from Platform Team Lead before promoting to production.\n\n### Note\nAuth changes are high-risk because they affect every service that validates tokens through the API gateway. When in doubt, require security review."
+  },
+  {
+    "id": "wiki_007",
+    "title": "API Gateway - Architecture & Limits",
+    "owner": "david_park",
+    "last_updated": "2024-01-15",
+    "content": "## API Gateway Architecture & Limits\n\n### Overview\nThe API Gateway routes all external and inter-service requests, performs rate limiting, and validates auth tokens in coordination with auth-service.\n\n### Rate Limits\n- Per upstream service: max 2000 requests/min sustained on the token-validation endpoint.\n- Above this threshold the gateway begins queuing requests, which increases P95 latency for ALL services, not just the offending caller.\n\n### Known Constraints\nThe gateway has NO backpressure or per-caller isolation. A single bulk job that exceeds the rate limit degrades latency platform-wide. Any batch or backfill job that calls gateway endpoints (including token validation) must throttle itself to stay under 2000 req/min. Check this limit before launching bulk jobs.\n\n### Ownership\nOwned by the Platform Team (transferred from Commerce in Dec 2023). On-call: David Park."
+  }
+]
